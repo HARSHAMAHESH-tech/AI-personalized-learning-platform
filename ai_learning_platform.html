@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkillForge — AI Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#0f0e0c;
+  --cream:#f7f4ef;
+  --sand:#ede8e0;
+  --warm:#d4c9b8;
+  --accent:#c8401a;
+  --accent2:#1a5f7a;
+  --gold:#b8860b;
+  --text-muted:#6b6560;
+  --card-bg:#ffffff;
+  --serif:'DM Serif Display',serif;
+  --sans:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-weight:300;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 3rem;
+  background:rgba(247,244,239,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--warm);
+}
+.nav-logo{font-family:var(--serif);font-size:1.4rem;letter-spacing:-0.02em;color:var(--ink);}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{text-decoration:none;color:var(--text-muted);font-size:.875rem;font-weight:400;transition:color .2s;}
+.nav-links a:hover{color:var(--accent);}
+.nav-cta{
+  background:var(--ink);color:var(--cream);
+  border:none;padding:.6rem 1.4rem;font-family:var(--sans);
+  font-size:.875rem;cursor:pointer;letter-spacing:.02em;
+  transition:background .2s;
+}
+.nav-cta:hover{background:var(--accent);}
+
+/* ─── HERO ─── */
+#hero{
+  min-height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;
+  padding:8rem 3rem 4rem;
+  gap:4rem;
+  position:relative;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 70% at 80% 40%, rgba(26,95,122,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 50% at 20% 70%, rgba(200,64,26,0.05) 0%, transparent 60%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent);font-weight:500;margin-bottom:1.2rem;
+}
+.hero-title{
+  font-family:var(--serif);
+  font-size:clamp(2.8rem,5vw,4.2rem);
+  line-height:1.1;
+  letter-spacing:-0.03em;
+  margin-bottom:1.5rem;
+}
+.hero-title em{color:var(--accent);font-style:italic;}
+.hero-body{font-size:1.05rem;color:var(--text-muted);max-width:480px;margin-bottom:2.5rem;}
+.hero-actions{display:flex;gap:1rem;align-items:center;}
+.btn-primary{
+  background:var(--accent);color:#fff;border:none;
+  padding:.9rem 2rem;font-family:var(--sans);font-size:.95rem;
+  cursor:pointer;letter-spacing:.01em;font-weight:500;
+  transition:all .2s;
+}
+.btn-primary:hover{background:#a83212;transform:translateY(-1px);}
+.btn-ghost{
+  background:transparent;color:var(--ink);
+  border:1px solid var(--warm);padding:.9rem 2rem;
+  font-family:var(--sans);font-size:.95rem;cursor:pointer;
+  transition:all .2s;
+}
+.btn-ghost:hover{border-color:var(--ink);}
+.hero-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1.5rem;
+  padding:2rem;
+  background:var(--card-bg);
+  border:1px solid var(--sand);
+  margin-top:2rem;
+}
+.stat-item{text-align:center;}
+.stat-num{font-family:var(--serif);font-size:2.2rem;color:var(--accent);}
+.stat-label{font-size:.78rem;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase;}
+
+/* ─── VISUAL PANEL (hero right) ─── */
+.hero-visual{position:relative;}
+.platform-preview{
+  background:var(--ink);
+  padding:1.5rem;
+  position:relative;
+}
+.preview-bar{
+  display:flex;gap:.5rem;margin-bottom:1.2rem;
+}
+.dot{width:10px;height:10px;border-radius:50%;}
+.dot.r{background:#ff5f57;}
+.dot.y{background:#ffbd2e;}
+.dot.g{background:#28c840;}
+.preview-name{
+  font-family:var(--serif);color:var(--cream);
+  font-size:1rem;margin-bottom:.8rem;
+}
+.preview-role{font-size:.75rem;color:var(--warm);margin-bottom:1.2rem;}
+.skill-bars{display:flex;flex-direction:column;gap:.6rem;}
+.skill-bar-row{display:flex;align-items:center;gap:.8rem;}
+.skill-name{font-size:.72rem;color:var(--warm);width:110px;flex-shrink:0;}
+.skill-track{flex:1;height:5px;background:rgba(255,255,255,.1);}
+.skill-fill{height:100%;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.skill-val{font-size:.72rem;color:var(--warm);width:24px;text-align:right;}
+.preview-badge{
+  position:absolute;bottom:-1rem;right:-1rem;
+  background:var(--accent);color:#fff;
+  padding:.5rem 1rem;font-size:.78rem;font-weight:500;
+}
+
+/* ─── SECTION SHARED ─── */
+section{padding:6rem 3rem;}
+.section-tag{
+  font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--accent);font-weight:500;margin-bottom:.8rem;
+}
+.section-title{
+  font-family:var(--serif);
+  font-size:clamp(2rem,3.5vw,3rem);
+  line-height:1.15;letter-spacing:-0.02em;
+  margin-bottom:1rem;
+}
+.section-body{font-size:1rem;color:var(--text-muted);max-width:520px;margin-bottom:3rem;}
+
+/* ─── STEPS ─── */
+#steps{background:var(--ink);color:var(--cream);}
+#steps .section-tag{color:var(--gold);}
+#steps .section-title{color:var(--cream);}
+#steps .section-body{color:var(--warm);}
+.steps-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1.5px;
+  background:rgba(255,255,255,.08);
+}
+.step-card{
+  background:var(--ink);
+  padding:2rem;
+  position:relative;
+  transition:background .25s;
+  cursor:default;
+}
+.step-card:hover{background:#1a1916;}
+.step-num{
+  font-family:var(--serif);font-size:3.5rem;
+  color:rgba(255,255,255,.06);
+  line-height:1;margin-bottom:.5rem;
+}
+.step-title-sm{
+  font-family:var(--serif);font-size:1.15rem;
+  color:var(--cream);margin-bottom:.6rem;
+}
+.step-desc{font-size:.875rem;color:var(--warm);line-height:1.65;}
+.step-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem;}
+.tag{
+  font-size:.68rem;letter-spacing:.05em;
+  padding:.25rem .7rem;
+  border:1px solid rgba(255,255,255,.15);
+  color:var(--warm);text-transform:uppercase;
+}
+
+/* ─── DEMO DASHBOARD ─── */
+#demo{background:var(--sand);}
+.demo-layout{display:grid;grid-template-columns:300px 1fr;gap:2rem;align-items:start;}
+.employee-selector{
+  background:var(--card-bg);
+  border:1px solid var(--warm);
+  padding:1.5rem;
+}
+.selector-title{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;}
+.emp-item{
+  display:flex;align-items:center;gap:.8rem;
+  padding:.7rem;margin-bottom:.3rem;
+  cursor:pointer;transition:background .15s;
+  border:1px solid transparent;
+}
+.emp-item:hover{background:var(--sand);}
+.emp-item.active{background:var(--ink);border-color:var(--ink);}
+.emp-item.active .emp-name{color:var(--cream);}
+.emp-item.active .emp-role{color:var(--warm);}
+.emp-avatar{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:500;flex-shrink:0;
+  color:#fff;
+}
+.emp-name{font-size:.875rem;font-weight:500;line-height:1.2;}
+.emp-role{font-size:.75rem;color:var(--text-muted);}
+
+.dashboard-panels{display:flex;flex-direction:column;gap:1.5rem;}
+.dash-row{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.panel{background:var(--card-bg);border:1px solid var(--warm);padding:1.5rem;}
+.panel-title{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;}
+.panel.full{grid-column:1/-1;}
+.chart-wrap{height:220px;position:relative;}
+
+/* skill radar */
+.skill-list{display:flex;flex-direction:column;gap:.5rem;}
+.skill-row{display:flex;align-items:center;gap:.8rem;}
+.s-name{font-size:.8rem;color:var(--text-muted);width:140px;flex-shrink:0;}
+.s-track{flex:1;height:6px;background:var(--sand);position:relative;}
+.s-current{height:100%;background:var(--accent2);transition:width .8s ease;}
+.s-required{
+  position:absolute;top:-3px;height:12px;width:2px;
+  background:var(--accent);
+}
+.s-score{font-size:.78rem;font-weight:500;width:28px;text-align:right;}
+
+/* gap priority */
+.gap-items{display:flex;flex-direction:column;gap:.5rem;}
+.gap-row{display:flex;align-items:center;justify-content:space-between;padding:.5rem .75rem;border-left:3px solid transparent;}
+.gap-row.critical{border-color:#E24B4A;background:#fff5f5;}
+.gap-row.high{border-color:#EF9F27;background:#fffbf0;}
+.gap-row.medium{border-color:#378ADD;background:#f0f7ff;}
+.gap-row.low{border-color:#1D9E75;background:#f0faf6;}
+.gap-skill{font-size:.82rem;font-weight:500;}
+.gap-badge{font-size:.68rem;padding:.15rem .5rem;letter-spacing:.04em;}
+.gap-badge.critical{background:#E24B4A;color:#fff;}
+.gap-badge.high{background:#EF9F27;color:#fff;}
+.gap-badge.medium{background:#378ADD;color:#fff;}
+.gap-badge.low{background:#1D9E75;color:#fff;}
+
+/* progress */
+.progress-weeks{display:flex;gap:.4rem;margin-bottom:.8rem;flex-wrap:wrap;}
+.week-pill{
+  font-size:.72rem;padding:.3rem .7rem;cursor:pointer;
+  border:1px solid var(--warm);background:transparent;color:var(--text-muted);
+  transition:all .15s;
+}
+.week-pill.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.progress-bar-group{display:flex;flex-direction:column;gap:.6rem;}
+.prog-row{display:flex;align-items:center;gap:.8rem;}
+.prog-name{font-size:.78rem;color:var(--text-muted);width:130px;flex-shrink:0;}
+.prog-track{flex:1;height:8px;background:var(--sand);}
+.prog-fill{height:100%;transition:width .7s ease;}
+.prog-val{font-size:.78rem;font-weight:500;width:32px;}
+
+/* ─── CONTENT ─── */
+#content{background:var(--cream);}
+.content-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.content-card{
+  background:var(--card-bg);border:1px solid var(--sand);
+  padding:1.5rem;position:relative;transition:transform .2s,box-shadow .2s;
+}
+.content-card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.07);}
+.content-type{
+  display:inline-block;font-size:.68rem;letter-spacing:.08em;
+  text-transform:uppercase;padding:.2rem .6rem;margin-bottom:1rem;font-weight:500;
+}
+.content-type.Course{background:#e8f0fe;color:#1a5f7a;}
+.content-type.Reading{background:#fef3e8;color:#b8860b;}
+.content-type.Hands-on{background:#e8f7f0;color:#1D9E75;}
+.content-type.Mentorship{background:#fce8e8;color:#c8401a;}
+.content-type.Workshop{background:#f3e8fe;color:#6b4fb8;}
+.content-skill{font-size:.72rem;color:var(--text-muted);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.05em;}
+.content-title{font-size:.95rem;font-weight:500;line-height:1.4;margin-bottom:.5rem;}
+.content-hours{font-size:.78rem;color:var(--text-muted);}
+.content-match{
+  position:absolute;top:.8rem;right:.8rem;
+  width:8px;height:8px;border-radius:50%;background:#1D9E75;
+}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--ink);color:var(--warm);
+  padding:3rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-brand{font-family:var(--serif);font-size:1.5rem;color:var(--cream);}
+.footer-brand span{color:var(--accent);}
+.footer-note{font-size:.8rem;color:var(--text-muted);}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.fade-up{opacity:0;animation:fadeUp .7s ease forwards;}
+.fade-up.d1{animation-delay:.1s;}
+.fade-up.d2{animation-delay:.25s;}
+.fade-up.d3{animation-delay:.4s;}
+.fade-up.d4{animation-delay:.55s;}
+.fade-up.d5{animation-delay:.7s;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  #hero{grid-template-columns:1fr;padding:7rem 1.5rem 3rem;}
+  .hero-visual{display:none;}
+  nav{padding:1rem 1.5rem;}
+  nav ul{display:none;}
+  .steps-grid{grid-template-columns:1fr;}
+  .demo-layout{grid-template-columns:1fr;}
+  .dash-row{grid-template-columns:1fr;}
+  .content-grid{grid-template-columns:1fr;}
+  section{padding:4rem 1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Skill<span>Forge</span></div>
+  <ul class="nav-links">
+    <li><a href="#steps">How it works</a></li>
+    <li><a href="#demo">Live demo</a></li>
+    <li><a href="#content">Content</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Try demo</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div>
+    <div class="hero-eyebrow fade-up d1">AI-Powered HR &amp; Talent Development</div>
+    <h1 class="hero-title fade-up d2">
+      Training programs built for <em>each person.</em> Not everyone.
+    </h1>
+    <p class="hero-body fade-up d3">
+      SkillForge assesses individual skill levels, identifies gaps against role requirements and career goals, then automatically builds a personalized learning roadmap — with curated content and real-time progress tracking.
+    </p>
+    <div class="hero-actions fade-up d4">
+      <button class="btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">See live dashboard</button>
+      <button class="btn-ghost" onclick="document.getElementById('steps').scrollIntoView({behavior:'smooth'})">How it works</button>
+    </div>
+    <div class="hero-stats fade-up d5">
+      <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">AI steps</div></div>
+      <div class="stat-item"><div class="stat-num">10</div><div class="stat-label">Skill domains</div></div>
+      <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Personalization</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="platform-preview">
+      <div class="preview-bar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+      <div class="preview-name">Priya Nair</div>
+      <div class="preview-role">Data Analyst → Senior Data Scientist</div>
+      <div class="skill-bars" id="hero-bars">
+        <div class="skill-bar-row"><span class="skill-name">Python</span><div class="skill-track"><div class="skill-fill" style="width:0%;background:#c8401a;" data-w="62%"></div></div><span class="skill-val">6.2</span></div>
+        <div class="skill-bar-row"><span class="skill-name">Machine Learning</span><div class="skill-track"><div class="skill-fill" style="width:0%;background:#1a5f7a;" data-w="45%"></div></div><span class="skill-val">4.5</span></div>
+        <div class="skill-bar-row"><span class="skill-name">Statistical Modeling</span><div class="skill-track"><div class="skill-fill" style="width:0%;background:#b8860b;" data-w="38%"></div></div><span class="skill-val">3.8</span></div>
+        <div class="skill-bar-row"><span class="skill-name">Data Analysis</span><div class="skill-track"><div class="skill-fill" style="width:0%;background:#1D9E75;" data-w="78%"></div></div><span class="skill-val">7.8</span></div>
+        <div class="skill-bar-row"><span class="skill-name">SQL</span><div class="skill-track"><div class="skill-fill" style="width:0%;background:#534AB7;" data-w="72%"></div></div><span class="skill-val">7.2</span></div>
+        <div class="skill-bar-row"><span class="skill-name">Leadership</span><div class="skill-track"><div class="skill-fill" style="width:0%;background:#D85A30;" data-w="30%"></div></div><span class="skill-val">3.0</span></div>
+      </div>
+      <div class="preview-badge">Skill fingerprint active</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="steps">
+  <div class="section-tag">Platform overview</div>
+  <h2 class="section-title">Six steps. One complete learning journey.</h2>
+  <p class="section-body">Each step feeds into the next, creating a closed loop that continuously improves as the employee learns and grows.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title-sm">Profile collection</div>
+      <p class="step-desc">Gather resume, job history, certifications, and past performance records before any active assessment begins.</p>
+      <div class="step-tags"><span class="tag">Resume</span><span class="tag">Performance</span><span class="tag">Role</span></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title-sm">Skill assessment</div>
+      <p class="step-desc">Adaptive quizzes, job simulations, and behavioral signals build a precise skill fingerprint — 0 to 10 per domain.</p>
+      <div class="step-tags"><span class="tag">Adaptive AI</span><span class="tag">Quizzes</span><span class="tag">Signals</span></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title-sm">Gap analysis</div>
+      <p class="step-desc">Compare skills against current role requirements AND career goal targets. Gaps ranked Critical → Low by urgency.</p>
+      <div class="step-tags"><span class="tag">Gap scoring</span><span class="tag">Role map</span><span class="tag">Priority</span></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-title-sm">Path optimization</div>
+      <p class="step-desc">AI sequences modules in prerequisite order, estimates realistic time per skill, and creates a dated roadmap.</p>
+      <div class="step-tags"><span class="tag">Sequencing</span><span class="tag">Time plan</span><span class="tag">Milestones</span></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">05</div>
+      <div class="step-title-sm">Content curation</div>
+      <p class="step-desc">Pull from courses, books, mentors, and hands-on projects — matched to how each person learns best.</p>
+      <div class="step-tags"><span class="tag">Multi-source</span><span class="tag">Style match</span><span class="tag">Micro-learning</span></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">06</div>
+      <div class="step-title-sm">Progress tracking</div>
+      <p class="step-desc">Re-assess at every milestone. Update the plan dynamically. HR dashboards show team skill coverage and ROI.</p>
+      <div class="step-tags"><span class="tag">Real-time</span><span class="tag">HR insights</span><span class="tag">Feedback loop</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO DASHBOARD -->
+<section id="demo">
+  <div class="section-tag">Interactive demo</div>
+  <h2 class="section-title">Live employee dashboard</h2>
+  <p class="section-body">Select an employee to see their skill fingerprint, gap analysis, and personalized learning path generated in real time.</p>
+  <div class="demo-layout">
+    <!-- Employee selector -->
+    <div>
+      <div class="employee-selector">
+        <div class="selector-title">Employees (10)</div>
+        <div id="emp-list"></div>
+      </div>
+    </div>
+    <!-- Dashboard panels -->
+    <div class="dashboard-panels">
+      <div class="dash-row">
+        <div class="panel">
+          <div class="panel-title">Skill fingerprint (radar)</div>
+          <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Skills vs requirements</div>
+          <div class="skill-list" id="skill-list"></div>
+        </div>
+      </div>
+      <div class="dash-row">
+        <div class="panel">
+          <div class="panel-title">Gap priorities</div>
+          <div class="gap-items" id="gap-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Progress simulator</div>
+          <div class="progress-weeks" id="week-pills"></div>
+          <div class="progress-bar-group" id="progress-bars"></div>
+        </div>
+      </div>
+      <div class="panel full">
+        <div class="panel-title">Learning roadmap</div>
+        <div class="chart-wrap" style="height:180px;"><canvas id="ganttChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENT LIBRARY -->
+<section id="content">
+  <div class="section-tag">Content library</div>
+  <h2 class="section-title">Curated for every learner</h2>
+  <p class="section-body">The AI pulls from multiple sources and matches format to each person's learning style. Browse a sample of curated content below.</p>
+  <div class="content-grid" id="content-grid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Skill<span>Forge</span></div>
+  <div class="footer-note">AI-Powered HR &amp; Talent Development Platform</div>
+</footer>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const SKILLS = ['Python','Data Analysis','Machine Learning','SQL','Communication','Leadership','Project Management','Cloud (AWS/GCP)','Data Visualization','Statistical Modeling'];
+
+const ROLE_REQ = {
+  'Data Analyst':          [4,8,3,8,6,3,5,3,7,5],
+  'Data Scientist':        [8,7,8,6,6,4,5,5,6,8],
+  'ML Engineer':           [9,6,9,5,5,4,6,8,4,6],
+  'Senior Data Scientist': [8,8,9,7,8,7,7,6,7,9],
+  'Data Engineering Lead': [7,7,5,9,8,9,8,9,5,5],
+};
+const GOAL_REQ = {
+  'Senior Data Scientist': [8,8,9,7,8,7,7,6,7,9],
+  'ML Engineer':           [9,6,9,5,5,4,6,8,4,6],
+  'Data Engineering Lead': [7,7,5,9,8,9,8,9,5,5],
+  'AI Research Scientist': [9,8,10,5,7,5,5,6,6,10],
+};
+
+const EMPLOYEES = [
+  {id:1,name:'Priya Nair',role:'Data Analyst',goal:'Senior Data Scientist',dept:'Analytics',style:'Visual',color:'#c8401a',
+   skills:[6.2,7.8,4.5,7.2,5.8,3.0,4.5,3.2,6.8,3.8]},
+  {id:2,name:'Arjun Mehta',role:'Data Scientist',goal:'ML Engineer',dept:'Data & AI',style:'Hands-on',color:'#1a5f7a',
+   skills:[7.5,6.8,6.5,5.5,5.0,4.0,4.8,5.2,5.5,7.2]},
+  {id:3,name:'Sara Thomas',role:'ML Engineer',goal:'Senior Data Scientist',dept:'Engineering',style:'Reading',color:'#1D9E75',
+   skills:[8.2,5.5,7.8,4.8,5.2,3.5,5.0,7.5,3.8,5.5]},
+  {id:4,name:'Kiran Bose',role:'Data Scientist',goal:'Data Engineering Lead',dept:'Data & AI',style:'Mixed',color:'#b8860b',
+   skills:[6.8,6.5,6.2,6.8,6.5,5.5,6.0,5.8,5.2,6.8]},
+  {id:5,name:'Meera Pillai',role:'Data Analyst',goal:'AI Research Scientist',dept:'Analytics',style:'Visual',color:'#534AB7',
+   skills:[5.5,6.8,3.8,7.5,6.2,2.5,4.2,2.8,7.2,4.5]},
+  {id:6,name:'Rohit Kumar',role:'ML Engineer',goal:'AI Research Scientist',dept:'Engineering',style:'Hands-on',color:'#D85A30',
+   skills:[8.8,5.8,8.5,4.5,4.8,3.8,4.5,8.2,3.5,7.8]},
+  {id:7,name:'Aisha Patel',role:'Data Scientist',goal:'Senior Data Scientist',dept:'Data & AI',style:'Reading',color:'#0F6E56',
+   skills:[7.2,7.5,7.8,6.5,7.0,5.8,6.5,5.5,6.2,7.5]},
+  {id:8,name:'Dev Sharma',role:'Data Analyst',goal:'ML Engineer',dept:'Analytics',style:'Mixed',color:'#993556',
+   skills:[5.8,6.2,3.5,6.8,5.5,2.8,3.8,3.5,5.8,3.2]},
+  {id:9,name:'Nisha Raj',role:'Data Scientist',goal:'Data Engineering Lead',dept:'Data & AI',style:'Visual',color:'#185FA5',
+   skills:[6.5,6.8,5.8,7.2,7.2,6.5,7.0,6.2,5.5,5.8]},
+  {id:10,name:'Vijay Das',role:'Data Engineering Lead',goal:'AI Research Scientist',dept:'Engineering',style:'Hands-on',color:'#854F0B',
+   skills:[7.8,7.2,5.5,8.8,8.5,8.8,8.5,9.0,4.8,5.2]},
+];
+
+const CONTENT_LIBRARY = [
+  {type:'Course',  skill:'Python',             title:'Python for Data Science',       hours:20,match:true},
+  {type:'Reading', skill:'Machine Learning',   title:'Hands-On ML with Scikit-Learn', hours:30,match:true},
+  {type:'Hands-on',skill:'Machine Learning',   title:'Kaggle ML Competitions',        hours:20,match:false},
+  {type:'Course',  skill:'Statistical Modeling',title:'Statistics with Python (edX)', hours:30,match:true},
+  {type:'Mentorship',skill:'Leadership',       title:'1:1 Leadership Coaching',       hours:8, match:true},
+  {type:'Course',  skill:'Cloud (AWS/GCP)',    title:'AWS Certified Practitioner',    hours:25,match:false},
+  {type:'Workshop',skill:'Communication',      title:'Data Storytelling Workshop',    hours:8, match:true},
+  {type:'Hands-on',skill:'SQL',               title:'SQL Practice on LeetCode',      hours:10,match:false},
+  {type:'Course',  skill:'Data Visualization', title:'Tableau for Data Science',      hours:15,match:true},
+  {type:'Reading', skill:'Python',             title:'Automate the Boring Stuff',     hours:12,match:false},
+  {type:'Course',  skill:'Leadership',         title:'Leadership Essentials (LinkedIn)',hours:10,match:true},
+  {type:'Hands-on',skill:'Cloud (AWS/GCP)',    title:'GCP Professional Data Engineer',hours:40,match:false},
+];
+
+// ── HERO BARS ANIMATE ────────────────────────────────────────────────────────
+setTimeout(()=>{
+  document.querySelectorAll('.skill-fill').forEach(el=>{
+    el.style.width = el.dataset.w;
+  });
+},400);
+
+// ── CHARTS REFS ──────────────────────────────────────────────────────────────
+let radarChart=null, ganttChart=null;
+let currentEmp = EMPLOYEES[0];
+let currentWeek = 8;
+
+// ── EMPLOYEE LIST ────────────────────────────────────────────────────────────
+function renderEmpList(){
+  const el = document.getElementById('emp-list');
+  el.innerHTML = EMPLOYEES.map((e,i)=>`
+    <div class="emp-item${e.id===currentEmp.id?' active':''}" onclick="selectEmp(${i})">
+      <div class="emp-avatar" style="background:${e.color}">${e.name.split(' ').map(n=>n[0]).join('')}</div>
+      <div><div class="emp-name">${e.name}</div><div class="emp-role">${e.role}</div></div>
+    </div>
+  `).join('');
+}
+
+function selectEmp(i){
+  currentEmp = EMPLOYEES[i];
+  renderEmpList();
+  renderDashboard();
+}
+
+// ── RADAR CHART ──────────────────────────────────────────────────────────────
+function renderRadar(){
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  const reqData = (ROLE_REQ[currentEmp.role]||ROLE_REQ['Data Scientist']);
+  if(radarChart) radarChart.destroy();
+  radarChart = new Chart(ctx,{
+    type:'radar',
+    data:{
+      labels:SKILLS.map(s=>s.length>12?s.substring(0,12)+'…':s),
+      datasets:[
+        {label:'Current',data:currentEmp.skills,backgroundColor:currentEmp.color+'22',borderColor:currentEmp.color,borderWidth:2,pointBackgroundColor:currentEmp.color,pointRadius:3},
+        {label:'Role required',data:reqData,backgroundColor:'rgba(0,0,0,0.03)',borderColor:'#aaa',borderWidth:1.5,borderDash:[4,3],pointRadius:2,pointBackgroundColor:'#aaa'},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      scales:{r:{min:0,max:10,ticks:{stepSize:2,font:{size:9},color:'#999'},pointLabels:{font:{size:9},color:'#555'},grid:{color:'rgba(0,0,0,0.07)'}}},
+      plugins:{legend:{labels:{font:{size:10},boxWidth:10}}}
+    }
+  });
+}
+
+// ── SKILL LIST ───────────────────────────────────────────────────────────────
+function renderSkillList(){
+  const req = ROLE_REQ[currentEmp.role]||ROLE_REQ['Data Scientist'];
+  const el  = document.getElementById('skill-list');
+  el.innerHTML = SKILLS.map((s,i)=>{
+    const cur  = currentEmp.skills[i];
+    const need = req[i];
+    const pct  = (cur/10*100).toFixed(0);
+    const rpct = (need/10*100).toFixed(0);
+    return `<div class="skill-row">
+      <span class="s-name">${s}</span>
+      <div class="s-track">
+        <div class="s-current" style="width:${pct}%;background:${cur>=need?'#1D9E75':currentEmp.color}"></div>
+        <div class="s-required" style="left:${rpct}%"></div>
+      </div>
+      <span class="s-score" style="color:${cur>=need?'#1D9E75':'#E24B4A'}">${cur}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── GAP LIST ─────────────────────────────────────────────────────────────────
+function computeGaps(){
+  const roleReq = ROLE_REQ[currentEmp.role]||ROLE_REQ['Data Scientist'];
+  const goalReq = GOAL_REQ[currentEmp.goal]||GOAL_REQ['Senior Data Scientist'];
+  return SKILLS.map((s,i)=>{
+    const cur   = currentEmp.skills[i];
+    const rGap  = Math.max(0, roleReq[i]-cur);
+    const gGap  = Math.max(0, goalReq[i]-cur);
+    let priority = 'low';
+    if(rGap>2) priority='critical';
+    else if(gGap>3) priority='high';
+    else if(gGap>1.5) priority='medium';
+    return {skill:s,cur,rGap:+rGap.toFixed(1),gGap:+gGap.toFixed(1),priority};
+  }).filter(g=>g.gGap>0.3).sort((a,b)=>['critical','high','medium','low'].indexOf(a.priority)-['critical','high','medium','low'].indexOf(b.priority));
+}
+
+function renderGapList(){
+  const gaps = computeGaps().slice(0,7);
+  document.getElementById('gap-list').innerHTML = gaps.map(g=>`
+    <div class="gap-row ${g.priority}">
+      <span class="gap-skill">${g.skill}</span>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <span style="font-size:.78rem;color:#666">gap: ${g.gGap}</span>
+        <span class="gap-badge ${g.priority}">${g.priority.charAt(0).toUpperCase()+g.priority.slice(1)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── PROGRESS SIMULATOR ───────────────────────────────────────────────────────
+const WEEKS = [0,4,8,12,16,20];
+const HOURS_PER_PT = {Python:8,'Data Analysis':6,'Machine Learning':12,SQL:5,Communication:4,Leadership:5,'Project Management':5,'Cloud (AWS/GCP)':8,'Data Visualization':6,'Statistical Modeling':10};
+const WEEKLY_HRS = 5;
+
+function simulateSkills(week){
+  const goalReq = GOAL_REQ[currentEmp.goal]||GOAL_REQ['Senior Data Scientist'];
+  const gaps = SKILLS.map((s,i)=>Math.max(0,goalReq[i]-currentEmp.skills[i]));
+  let weeksBudget = week;
+  const updated = [...currentEmp.skills];
+  const sorted = gaps.map((g,i)=>({i,g,hrs:g*(HOURS_PER_PT[SKILLS[i]]||8)}))
+    .filter(x=>x.g>0.3).sort((a,b)=>b.g-a.g);
+  for(const item of sorted){
+    if(weeksBudget<=0) break;
+    const weeksNeeded = Math.ceil(item.hrs/WEEKLY_HRS);
+    const frac = Math.min(1, weeksBudget/weeksNeeded)*0.85;
+    updated[item.i] = Math.min(10, currentEmp.skills[item.i] + frac*item.g);
+    weeksBudget -= weeksNeeded;
+  }
+  return updated;
+}
+
+function renderProgress(){
+  const pills = WEEKS.map(w=>`<button class="week-pill${w===currentWeek?' active':''}" onclick="setWeek(${w})">W${w}</button>`).join('');
+  document.getElementById('week-pills').innerHTML = pills;
+  const sims = simulateSkills(currentWeek);
+  const goalReq = GOAL_REQ[currentEmp.goal]||GOAL_REQ['Senior Data Scientist'];
+  const topSkills = computeGaps().slice(0,6).map(g=>g.skill);
+  const colors = ['#c8401a','#1a5f7a','#1D9E75','#b8860b','#534AB7','#D85A30'];
+  document.getElementById('progress-bars').innerHTML = topSkills.map((s,idx)=>{
+    const i = SKILLS.indexOf(s);
+    const orig = currentEmp.skills[i];
+    const now  = sims[i];
+    const goal = goalReq[i];
+    const pct  = (now/10*100).toFixed(0);
+    return `<div class="prog-row">
+      <span class="prog-name">${s}</span>
+      <div class="prog-track">
+        <div class="prog-fill" style="width:${(orig/10*100).toFixed(0)}%;background:${colors[idx]}33"></div>
+        <div class="prog-fill" style="width:${pct}%;background:${colors[idx]};margin-top:-8px"></div>
+      </div>
+      <span class="prog-val">${now.toFixed(1)}/${goal}</span>
+    </div>`;
+  }).join('');
+}
+
+function setWeek(w){ currentWeek=w; renderProgress(); }
+
+// ── GANTT CHART ──────────────────────────────────────────────────────────────
+function renderGantt(){
+  const ctx = document.getElementById('ganttChart').getContext('2d');
+  const gaps = computeGaps().slice(0,6);
+  const colors = {critical:'#E24B4A',high:'#EF9F27',medium:'#378ADD',low:'#1D9E75'};
+  if(ganttChart) ganttChart.destroy();
+  const starts=[];let cum=0;
+  const data = gaps.map(g=>{
+    const hrs = g.gGap*(HOURS_PER_PT[g.skill]||8);
+    const w   = Math.ceil(hrs/WEEKLY_HRS);
+    const s   = cum; cum+=w;
+    starts.push(s);
+    return w;
+  });
+  ganttChart = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:gaps.map(g=>g.skill),
+      datasets:[
+        {label:'Start',data:starts,backgroundColor:'transparent',borderColor:'transparent'},
+        {label:'Weeks',data:data,backgroundColor:gaps.map(g=>colors[g.priority]+'cc'),borderColor:'transparent',borderRadius:2}
+      ]
+    },
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      scales:{
+        x:{stacked:true,title:{display:true,text:'Weeks',font:{size:10}},ticks:{font:{size:9}}},
+        y:{stacked:true,ticks:{font:{size:9}}}
+      },
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.datasetIndex===1?`${ctx.parsed.x} weeks`:''}}}
+    }
+  });
+}
+
+// ── CONTENT GRID ─────────────────────────────────────────────────────────────
+function renderContent(){
+  document.getElementById('content-grid').innerHTML = CONTENT_LIBRARY.map(c=>`
+    <div class="content-card">
+      ${c.match?'<div class="content-match" title="Matched to learning style"></div>':''}
+      <span class="content-type ${c.type.replace('-','')}">${c.type}</span>
+      <div class="content-skill">${c.skill}</div>
+      <div class="content-title">${c.title}</div>
+      <div class="content-hours">${c.hours} hours</div>
+    </div>
+  `).join('');
+}
+
+// ── MAIN RENDER ──────────────────────────────────────────────────────────────
+function renderDashboard(){
+  renderRadar();
+  renderSkillList();
+  renderGapList();
+  renderProgress();
+  renderGantt();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+renderEmpList();
+renderDashboard();
+renderContent();
+
+// ── INTERSECTION OBSERVER for fade-ups ───────────────────────────────────────
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.style.animationPlayState='running';
+  });
+},{threshold:0.1});
+document.querySelectorAll('.fade-up').forEach(el=>{
+  el.style.animationPlayState='paused';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
